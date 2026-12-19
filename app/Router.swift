@@ -1,5 +1,5 @@
 // Router.swift: the web emulator's routes (emulator.py), answered in Swift. One router for every door: the page
-// inside the app (WebHost, scheme mixultra://) now, the local HTTP API on 127.0.0.1:8852 next (M5b).
+// inside the app (WebHost, scheme mixultra://) now, the local HTTP API on 127.0.0.1:8852 (LocalAPI, M5b).
 import Foundation
 
 struct Reply {

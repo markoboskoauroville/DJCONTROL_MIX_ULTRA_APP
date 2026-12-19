@@ -5,7 +5,7 @@
 // answered in Swift (WebHost -> Router -> Emulator); MIDI goes out on our own virtual CoreMIDI device of this name.
 import AppKit
 
-let VERSION = 1
+let VERSION = 2
 let APP_NAME = "DJControl Mix Ultra (app)"
 
 @main
@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var host: WebHost!
     var emu: Emulator!
     var midi: Midi!
+    var api: LocalAPI!
 
     func applicationDidFinishLaunching(_ note: Notification) {
         let table = Table.load()
@@ -31,7 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         midi.onReceive = { msg, port in e.handleIn(msg, port: port) }
         midi.start()
         e.listen = midi.listening
-        host = WebHost(router: Router(emu: e))
+        let router = Router(emu: e)
+        host = WebHost(router: router)
+        api = LocalAPI(router: router)     // M5b: the same routes on 127.0.0.1:8852
+        api.start()
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1400, height: 900),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -49,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationWillTerminate(_ note: Notification) {
+        api?.stop()
         emu?.close()          // never leave a note hanging
         midi?.stop()
     }
