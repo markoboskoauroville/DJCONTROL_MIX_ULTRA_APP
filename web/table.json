@@ -1,0 +1,885 @@
+{
+ "name": "Hercules DJControl Mix Ultra",
+ "w": 34.2,
+ "h": 19.4,
+ "body": {
+  "id": "body",
+  "label": "",
+  "shape": "body",
+  "x": 2.8,
+  "y": 1.9,
+  "w": 28.6,
+  "h": 15.7
+ },
+ "controls": [
+  {
+   "id": "battery",
+   "label": "battery",
+   "shape": "led",
+   "x": 11.55,
+   "y": 2.9,
+   "w": 0.35,
+   "h": 0.35,
+   "midi": {
+    "known": false,
+    "source": ""
+   }
+  },
+  {
+   "id": "button 1",
+   "label": "1",
+   "shape": "round",
+   "x": 16.0,
+   "y": 2.9,
+   "w": 0.75,
+   "h": 0.75,
+   "midi": {
+    "known": true,
+    "source": "A LOAD (button 1)",
+    "channel": 1,
+    "note": 13
+   }
+  },
+  {
+   "id": "button 2",
+   "label": "2",
+   "shape": "round",
+   "x": 18.0,
+   "y": 2.9,
+   "w": 0.75,
+   "h": 0.75,
+   "midi": {
+    "known": true,
+    "source": "B LOAD (button 2)",
+    "channel": 2,
+    "note": 13
+   }
+  },
+  {
+   "id": "browser",
+   "label": "browser",
+   "shape": "encoder",
+   "x": 17.1,
+   "y": 3.9,
+   "w": 1.45,
+   "h": 1.45,
+   "midi": {
+    "known": true,
+    "source": "browser turn right",
+    "channel": 0,
+    "note_channel": 0,
+    "note": 0,
+    "cc": 1
+   }
+  },
+  {
+   "id": "neural logo",
+   "label": "N",
+   "shape": "round",
+   "x": 17.0,
+   "y": 6.15,
+   "w": 1.05,
+   "h": 1.05,
+   "midi": {
+    "known": true,
+    "source": "STEMS / Neural Mix centre button",
+    "channel": 0,
+    "note": 1
+   }
+  },
+  {
+   "id": "master",
+   "label": "master",
+   "shape": "knob",
+   "x": 17.0,
+   "y": 7.8,
+   "w": 1.15,
+   "h": 1.15,
+   "midi": {
+    "known": true,
+    "source": "master min->max",
+    "channel": 0,
+    "cc": 3,
+    "lsb": 35
+   }
+  },
+  {
+   "id": "crossfader",
+   "label": "",
+   "shape": "fader-h",
+   "x": 17.0,
+   "y": 16.3,
+   "w": 3.2,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "crossfader left->right",
+    "channel": 0,
+    "cc": 0,
+    "lsb": 32
+   }
+  },
+  {
+   "id": "phones 1",
+   "label": "1",
+   "shape": "round",
+   "x": 16.05,
+   "y": 10.1,
+   "w": 0.75,
+   "h": 0.75,
+   "midi": {
+    "known": true,
+    "source": "A PFL / headphones",
+    "channel": 1,
+    "note": 12
+   }
+  },
+  {
+   "id": "phones 2",
+   "label": "2",
+   "shape": "round",
+   "x": 18.0,
+   "y": 10.1,
+   "w": 0.75,
+   "h": 0.75,
+   "midi": {
+    "known": true,
+    "source": "B PFL / headphones",
+    "channel": 2,
+    "note": 12
+   }
+  },
+  {
+   "id": "A high",
+   "label": "high/gain",
+   "shape": "knob",
+   "x": 14.25,
+   "y": 3.0,
+   "w": 1.1,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "A EQ HIGH min->max",
+    "channel": 1,
+    "cc": 4,
+    "lsb": 36
+   }
+  },
+  {
+   "id": "A mid",
+   "label": "mid",
+   "shape": "knob",
+   "x": 14.25,
+   "y": 5.3,
+   "w": 1.1,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "A EQ MID min->max",
+    "channel": 1,
+    "cc": 3,
+    "lsb": 35
+   }
+  },
+  {
+   "id": "A low",
+   "label": "low",
+   "shape": "knob",
+   "x": 14.25,
+   "y": 7.7,
+   "w": 1.1,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "A EQ LOW min->max",
+    "channel": 1,
+    "cc": 2,
+    "lsb": 34
+   }
+  },
+  {
+   "id": "A filter",
+   "label": "filter",
+   "shape": "knob",
+   "x": 14.25,
+   "y": 10.1,
+   "w": 1.4,
+   "h": 1.4,
+   "midi": {
+    "known": true,
+    "source": "A FILTER left->centre->right",
+    "channel": 1,
+    "cc": 1,
+    "lsb": 33
+   }
+  },
+  {
+   "id": "A volume",
+   "label": "",
+   "shape": "fader-v",
+   "x": 14.3,
+   "y": 13.5,
+   "w": 0.5,
+   "h": 3.4,
+   "midi": {
+    "known": true,
+    "source": "A volume fader down->up",
+    "channel": 1,
+    "cc": 0,
+    "lsb": 32
+   }
+  },
+  {
+   "id": "A tempo",
+   "label": "tempo",
+   "shape": "fader-v",
+   "x": 3.9,
+   "y": 6.75,
+   "w": 0.5,
+   "h": 5.6,
+   "midi": {
+    "known": true,
+    "source": "A tempo fader top->bottom",
+    "channel": 1,
+    "cc": 8,
+    "lsb": 40
+   }
+  },
+  {
+   "id": "A jog",
+   "label": "",
+   "shape": "jog",
+   "x": 8.6,
+   "y": 6.75,
+   "w": 7.2,
+   "h": 7.2,
+   "midi": {
+    "known": true,
+    "source": "A jog touch (hold 2 s) + A jog top 1 turn clockwise",
+    "channel": 1,
+    "note": 8,
+    "cc": 10,
+    "cc_ring": 9
+   }
+  },
+  {
+   "id": "A deck",
+   "label": "deck 1",
+   "shape": "text",
+   "x": 4.4,
+   "y": 11.65,
+   "w": 2.0,
+   "h": 0.5,
+   "midi": {
+    "known": false,
+    "source": ""
+   }
+  },
+  {
+   "id": "A shift",
+   "label": "shift",
+   "shape": "button",
+   "x": 4.3,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.55,
+   "midi": {
+    "known": true,
+    "source": "layout.shift",
+    "channel": 1,
+    "note": 4
+   }
+  },
+  {
+   "id": "A sync",
+   "label": "sync",
+   "shape": "button",
+   "x": 4.25,
+   "y": 13.9,
+   "w": 1.5,
+   "h": 0.55,
+   "midi": {
+    "known": true,
+    "source": "A SYNC",
+    "channel": 1,
+    "note": 5
+   }
+  },
+  {
+   "id": "A cue",
+   "label": "cue",
+   "shape": "button",
+   "x": 4.3,
+   "y": 15.0,
+   "w": 1.6,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "A CUE",
+    "channel": 1,
+    "note": 6
+   }
+  },
+  {
+   "id": "A play",
+   "label": "\u25b6/II",
+   "shape": "button",
+   "x": 4.3,
+   "y": 16.45,
+   "w": 1.6,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "A PLAY",
+    "channel": 1,
+    "note": 7
+   }
+  },
+  {
+   "id": "A hot cue",
+   "label": "hot cue",
+   "shape": "button",
+   "x": 6.25,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "A mode HOT CUE",
+    "channel": 1,
+    "note": 15
+   }
+  },
+  {
+   "id": "A loop",
+   "label": "loop",
+   "shape": "button",
+   "x": 8.07,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "A mode LOOP",
+    "channel": 1,
+    "note": 16
+   }
+  },
+  {
+   "id": "A fx",
+   "label": "fx",
+   "shape": "button",
+   "x": 9.89,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "A mode FX",
+    "channel": 1,
+    "note": 17
+   }
+  },
+  {
+   "id": "A neural mix",
+   "label": "neural mix",
+   "shape": "button",
+   "x": 11.71,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "A mode NEURAL MIX",
+    "channel": 1,
+    "note": 18
+   }
+  },
+  {
+   "id": "A pad1",
+   "label": "1",
+   "shape": "pad",
+   "x": 6.3,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 0
+   }
+  },
+  {
+   "id": "A pad2",
+   "label": "2",
+   "shape": "pad",
+   "x": 8.1,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 1
+   }
+  },
+  {
+   "id": "A pad3",
+   "label": "3",
+   "shape": "pad",
+   "x": 9.9,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 2
+   }
+  },
+  {
+   "id": "A pad4",
+   "label": "4",
+   "shape": "pad",
+   "x": 11.7,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 3
+   }
+  },
+  {
+   "id": "A pad5",
+   "label": "5",
+   "shape": "pad",
+   "x": 6.3,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 4
+   }
+  },
+  {
+   "id": "A pad6",
+   "label": "6",
+   "shape": "pad",
+   "x": 8.1,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 5
+   }
+  },
+  {
+   "id": "A pad7",
+   "label": "7",
+   "shape": "pad",
+   "x": 9.9,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 6
+   }
+  },
+  {
+   "id": "A pad8",
+   "label": "8",
+   "shape": "pad",
+   "x": 11.7,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "A pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 6,
+    "note": 7
+   }
+  },
+  {
+   "id": "B high",
+   "label": "high/gain",
+   "shape": "knob",
+   "x": 19.9,
+   "y": 3.0,
+   "w": 1.1,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "B EQ HIGH min->max",
+    "channel": 2,
+    "cc": 4,
+    "lsb": 36
+   }
+  },
+  {
+   "id": "B mid",
+   "label": "mid",
+   "shape": "knob",
+   "x": 19.8,
+   "y": 5.3,
+   "w": 1.1,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "B EQ MID min->max",
+    "channel": 2,
+    "cc": 3,
+    "lsb": 35
+   }
+  },
+  {
+   "id": "B low",
+   "label": "low",
+   "shape": "knob",
+   "x": 19.75,
+   "y": 7.7,
+   "w": 1.1,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "B EQ LOW min->max",
+    "channel": 2,
+    "cc": 2,
+    "lsb": 34
+   }
+  },
+  {
+   "id": "B filter",
+   "label": "filter",
+   "shape": "knob",
+   "x": 19.9,
+   "y": 10.1,
+   "w": 1.4,
+   "h": 1.4,
+   "midi": {
+    "known": true,
+    "source": "B FILTER left->centre->right",
+    "channel": 2,
+    "cc": 1,
+    "lsb": 33
+   }
+  },
+  {
+   "id": "B volume",
+   "label": "",
+   "shape": "fader-v",
+   "x": 19.75,
+   "y": 13.5,
+   "w": 0.5,
+   "h": 3.4,
+   "midi": {
+    "known": true,
+    "source": "B volume fader down->up",
+    "channel": 2,
+    "cc": 0,
+    "lsb": 32
+   }
+  },
+  {
+   "id": "B tempo",
+   "label": "tempo",
+   "shape": "fader-v",
+   "x": 30.25,
+   "y": 6.75,
+   "w": 0.5,
+   "h": 5.6,
+   "midi": {
+    "known": true,
+    "source": "B tempo fader top->bottom",
+    "channel": 2,
+    "cc": 8,
+    "lsb": 40
+   }
+  },
+  {
+   "id": "B jog",
+   "label": "",
+   "shape": "jog",
+   "x": 25.2,
+   "y": 6.75,
+   "w": 7.2,
+   "h": 7.2,
+   "midi": {
+    "known": true,
+    "source": "B jog touch (hold 2 s) + B jog top 1 turn clockwise",
+    "channel": 2,
+    "note": 8,
+    "cc": 10,
+    "cc_ring": 9
+   }
+  },
+  {
+   "id": "B deck",
+   "label": "deck 2",
+   "shape": "text",
+   "x": 22.5,
+   "y": 11.65,
+   "w": 2.0,
+   "h": 0.5,
+   "midi": {
+    "known": false,
+    "source": ""
+   }
+  },
+  {
+   "id": "B shift",
+   "label": "shift",
+   "shape": "button",
+   "x": 22.4,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.55,
+   "midi": {
+    "known": true,
+    "source": "layout.shift",
+    "channel": 2,
+    "note": 4
+   }
+  },
+  {
+   "id": "B sync",
+   "label": "sync",
+   "shape": "button",
+   "x": 22.3,
+   "y": 13.9,
+   "w": 1.5,
+   "h": 0.55,
+   "midi": {
+    "known": true,
+    "source": "B SYNC",
+    "channel": 2,
+    "note": 5
+   }
+  },
+  {
+   "id": "B cue",
+   "label": "cue",
+   "shape": "button",
+   "x": 22.3,
+   "y": 15.0,
+   "w": 1.6,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "B CUE",
+    "channel": 2,
+    "note": 6
+   }
+  },
+  {
+   "id": "B play",
+   "label": "\u25b6/II",
+   "shape": "button",
+   "x": 22.3,
+   "y": 16.45,
+   "w": 1.6,
+   "h": 1.1,
+   "midi": {
+    "known": true,
+    "source": "B PLAY",
+    "channel": 2,
+    "note": 7
+   }
+  },
+  {
+   "id": "B hot cue",
+   "label": "hot cue",
+   "shape": "button",
+   "x": 24.4,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "B mode HOT CUE",
+    "channel": 2,
+    "note": 15
+   }
+  },
+  {
+   "id": "B loop",
+   "label": "loop",
+   "shape": "button",
+   "x": 26.22,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "B mode LOOP",
+    "channel": 2,
+    "note": 16
+   }
+  },
+  {
+   "id": "B fx",
+   "label": "fx",
+   "shape": "button",
+   "x": 28.04,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "B mode FX",
+    "channel": 2,
+    "note": 17
+   }
+  },
+  {
+   "id": "B neural mix",
+   "label": "neural mix",
+   "shape": "button",
+   "x": 29.86,
+   "y": 12.95,
+   "w": 1.6,
+   "h": 0.5,
+   "midi": {
+    "known": true,
+    "source": "B mode NEURAL MIX",
+    "channel": 2,
+    "note": 18
+   }
+  },
+  {
+   "id": "B pad1",
+   "label": "1",
+   "shape": "pad",
+   "x": 24.4,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 0
+   }
+  },
+  {
+   "id": "B pad2",
+   "label": "2",
+   "shape": "pad",
+   "x": 26.2,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 1
+   }
+  },
+  {
+   "id": "B pad3",
+   "label": "3",
+   "shape": "pad",
+   "x": 28.0,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 2
+   }
+  },
+  {
+   "id": "B pad4",
+   "label": "4",
+   "shape": "pad",
+   "x": 29.799999999999997,
+   "y": 14.45,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 3
+   }
+  },
+  {
+   "id": "B pad5",
+   "label": "5",
+   "shape": "pad",
+   "x": 24.4,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 4
+   }
+  },
+  {
+   "id": "B pad6",
+   "label": "6",
+   "shape": "pad",
+   "x": 26.2,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 5
+   }
+  },
+  {
+   "id": "B pad7",
+   "label": "7",
+   "shape": "pad",
+   "x": 28.0,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 6
+   }
+  },
+  {
+   "id": "B pad8",
+   "label": "8",
+   "shape": "pad",
+   "x": 29.799999999999997,
+   "y": 16.25,
+   "w": 1.6,
+   "h": 1.6,
+   "midi": {
+    "known": true,
+    "source": "B pads 1-8 in HOT CUE (HOT CUE mode)",
+    "channel": 7,
+    "note": 7
+   }
+  }
+ ]
+}

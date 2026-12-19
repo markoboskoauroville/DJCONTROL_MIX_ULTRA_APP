@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DJControl Mix Ultra (emulator)</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#c9c9c9;font:14px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
+#stage{padding:8px 8px 0;overflow-x:hidden}
+#wrap{position:relative;margin:0 auto;max-width:1337px}
+/* the face is one vector SVG (face/face.svg, made by face_gen.py); every control is its own <g class="ctl"> */
+#wrap svg{display:block;width:100%;height:auto;box-shadow:0 10px 40px #000;border-radius:14px;
+ user-select:none;-webkit-user-select:none;touch-action:none}
+.ctl{cursor:pointer;outline:none}
+.ctl.led,.ctl.unk{cursor:not-allowed}
+.ctl.unk:not(.led){opacity:.4}
+.ctl:focus-visible .face,.ctl:focus-visible .ring{stroke:#fff!important;stroke-width:2.5}
+.lbl{pointer-events:none}
+/* M2c lights: each control carries its own <g class="light"> on the button's geometry (face_gen.py), shown when lit */
+.light{opacity:0;pointer-events:none;transition:opacity 60ms linear}
+.ctl.lit .light{opacity:1}
+.ctl.play.lit text{fill:#71d182}
+.ctl.cue.lit text,.ctl.sync.lit text{fill:#f4ece4}
+.ctl.pad.lit text{fill:#3a2414}
+.ctl.round.lit:not(.nm) text{fill:#9cc6e0}
+.ctl.led.lit .deck{fill:#f6d7a8}
+#photo{opacity:.55;pointer-events:none;display:none}
+#photo.on{display:inline}
+#info{color:#6d5f55;font-size:12px;margin:8px 4px}
+#dbg{margin:0 4px 20px;color:#6d5f55}
+#dbg summary{cursor:pointer;font-size:12px}
+#log{max-height:14em;overflow:auto;white-space:pre;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+</style></head><body>
+<div id="stage">
+<div id="wrap"></div>
+<p id="info">loading…</p>
+<details id="dbg"><summary>debug log</summary><pre id="log">no messages yet</pre></details>
+</div>
+<script>
+"use strict";
+const wrap=document.getElementById("wrap"),logEl=document.getElementById("log"),info=document.getElementById("info");
+const NS="http://www.w3.org/2000/svg";
+const els={},VAL={};let CTL={},UNKNOWN=[],svg,photo,photoKey="O: photo overlay off";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
+  return r.json();
+}
+const isCont=c=>c.cc!==undefined&&(c.shape==="knob"||c.shape.startsWith("fader"));
+// draw a value 0..1 on its control: knob turns -135..+135 deg, fader cap slides along data-travel
+function draw(id,v){
+  const g=els[id];if(!g)return;
+  const rot=g.querySelector(":scope>.rot"),cap=g.querySelector(".cap");
+  if(rot&&g.classList.contains("knob"))rot.setAttribute("transform","rotate("+(-135+270*v).toFixed(1)+")");
+  if(cap){const t=g.dataset.travel.split(" ").map(Number);
+    cap.setAttribute("transform","translate("+(t[0]+(t[2]-t[0])*v).toFixed(1)+" "+(t[1]+(t[3]-t[1])*v).toFixed(1)+")");}
+  g.setAttribute("aria-valuenow",Math.round(v*127));
+}
+let pending={};                                    // one /press per control per animation frame while dragging
+function sendVal(c,v){
+  v=clamp(v,0,1);if(Math.round(v*127)===Math.round((VAL[c.id]??-1)*127)){VAL[c.id]=v;draw(c.id,v);return}
+  VAL[c.id]=v;draw(c.id,v);
+  if(!pending[c.id]){pending[c.id]=1;requestAnimationFrame(()=>{delete pending[c.id];
+    api("/press",{id:c.id,value:Math.round(VAL[c.id]*127),hold_ms:330})})}
+}
+function press(c){if(c.note!==undefined)api("/press",{id:c.id,hold_ms:150});else api("/press",{id:c.id,value:127,hold_ms:200})}
+// svg coordinates of a pointer event
+function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function faderVal(g,ev){const t=g.dataset.travel.split(" ").map(Number),p=pt(ev);
+  const dx=t[2]-t[0],dy=t[3]-t[1];return((p.x-t[0])*dx+(p.y-t[1])*dy)/(dx*dx+dy*dy)}
+function startDrag(c,g,ev){
+  ev.preventDefault();
+  if(g.classList.contains("fader")){
+    sendVal(c,faderVal(g,ev));
+    track(m=>sendVal(c,faderVal(g,m)));
+  }else if(g.classList.contains("knob")){              // knob: drag up/down, 200 px = full turn
+    const y0=ev.clientY,v0=VAL[c.id]??0.5;
+    track(m=>sendVal(c,v0+(y0-m.clientY)/200));
+  }else if(g.classList.contains("jog")){               // jog: touch note on down, turn by angle
+    press(c);
+    const rot=g.querySelector(".rot"),ctr=g.transform.baseVal.consolidate().matrix;
+    const ang=m=>{const p=pt(m);return Math.atan2(p.y-ctr.f,p.x-ctr.e)*180/Math.PI};
+    let last=ang(ev),turn=VAL[c.id+"#a"]||0;
+    track(m=>{const a=ang(m);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;turn+=d;VAL[c.id+"#a"]=turn;
+      rot.setAttribute("transform","rotate("+turn.toFixed(1)+")");
+      if(Math.abs(d)>=1)api("/press",{id:c.id,value:d>0?1:127,hold_ms:0})});
+  }else press(c);
+}
+function track(move){
+  const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up)};
+  addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+}
+async function init(){
+  wrap.innerHTML=await (await fetch("/face/face.svg")).text();
+  svg=wrap.querySelector("svg");
+  // the photograph as a hidden overlay, key O, so anyone can check the vector against picture 01
+  photo=document.createElementNS(NS,"image");photo.id="photo";photo.setAttribute("href","/face/01.jpeg");
+  photo.setAttribute("width","1337");photo.setAttribute("height","736");svg.appendChild(photo);
+  addEventListener("keydown",ev=>{if((ev.key==="o"||ev.key==="O")&&!ev.metaKey&&!ev.ctrlKey){
+    photo.classList.toggle("on");photoKey="O: photo overlay "+(photo.classList.contains("on")?"on":"off")}});
+  const ctl=await api("/controls");
+  for(const c of ctl){
+    CTL[c.id]=c;
+    const g=svg.querySelector('.ctl[data-id="'+CSS.escape(c.id)+'"]');
+    if(!g)continue;
+    els[c.id]=g;
+    const t=document.createElementNS(NS,"title");
+    t.textContent=c.id+(c.known?(" · ch"+c.channel+(c.note!==undefined?" note "+c.note:"")+(c.cc!==undefined?" cc "+c.cc:"")):" · no known MIDI number");
+    g.prepend(t);
+    if(!c.known)g.classList.add("unk");
+    g.setAttribute("aria-label",c.id);
+    if(c.shape!=="led"&&c.shape!=="text")g.setAttribute("tabindex","0");
+    g.setAttribute("role",isCont(c)?"slider":"button");
+    if(isCont(c)){g.setAttribute("aria-valuemin","0");g.setAttribute("aria-valuemax","127");
+      VAL[c.id]=g.dataset.start!==undefined?+g.dataset.start:0.5;draw(c.id,VAL[c.id])}
+  }
+  UNKNOWN=ctl.filter(c=>!c.known).map(c=>c.id);
+  svg.addEventListener("pointerdown",ev=>{
+    const g=ev.target.closest(".ctl");if(!g)return;
+    const c=CTL[g.dataset.id];if(!c||!c.known)return;
+    g.focus();startDrag(c,g,ev);
+  });
+  // keyboard: Tab reaches every control; Enter/Space presses it; arrows move knobs and faders
+  svg.addEventListener("keydown",ev=>{
+    const g=ev.target.closest(".ctl");if(!g)return;
+    const c=CTL[g.dataset.id];if(!c||!c.known)return;
+    const k=ev.key;
+    if(k==="Enter"||k===" "){ev.preventDefault();isCont(c)?sendVal(c,VAL[c.id]??0.5):press(c);return}
+    if(!isCont(c))return;
+    const step=ev.shiftKey?0.25:0.05;let v=VAL[c.id]??0.5;
+    if(k==="ArrowRight"||k==="ArrowUp")v+=step;
+    else if(k==="ArrowLeft"||k==="ArrowDown")v-=step;
+    else if(k==="PageUp")v+=0.25;else if(k==="PageDown")v-=0.25;
+    else if(k==="Home")v=0;else if(k==="End")v=1;else return;
+    ev.preventDefault();sendVal(c,v);
+  });
+  const missing=ctl.filter(c=>!els[c.id]).map(c=>c.id);
+  if(missing.length)console.warn("controls without a face element:",missing);
+}
+function fmt(m){return m.time+"  "+m.type.padEnd(15)+" ch"+m.channel+" #"+String(m.number).padStart(3)+" = "+String(m.value).padStart(3)+"  "+m.id}
+let busy=false;
+async function poll(){
+  if(!busy){busy=true;try{
+    const s=await api("/state"),lit=new Set(s.lit);
+    for(const id in els)els[id].classList.toggle("lit",lit.has(id));
+    logEl.textContent=s.messages.slice().reverse().map(fmt).join("\n")||"no messages yet";
+    info.textContent="MIDI out: "+s.port+" · in: "+((s.listen||[]).length)+" · unknown: "+(UNKNOWN.join(", ")||"none")+" · "+photoKey;
+  }catch(e){info.textContent="emulator not reachable"}busy=false}
+  setTimeout(poll,100);
+}
+init().then(poll).catch(e=>{info.textContent="failed to load: "+e});
+</script></body></html>
