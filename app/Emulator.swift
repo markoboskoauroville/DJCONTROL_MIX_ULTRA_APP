@@ -213,6 +213,88 @@ final class Emulator {
         }
     }
 
+
+    // ---- the web emulator's other routes (core.py down/up/set_value/jog/deck/release_all), M6
+    private func noteOf(_ id: Any?) throws -> (Control, Int, Int) {
+        let c = try get(id)
+        if closed { throw EmuError.unsendable("emulator is closed") }
+        guard c.midi.known, let chan = c.midi.channel else {
+            throw EmuError.unsendable("control '\(c.id)' has no known MIDI number; nothing sent")
+        }
+        guard let note = c.midi.note else {
+            throw EmuError.bad("control '\(c.id)' has no note: use /set (knob/fader) or /jog")
+        }
+        return (c, c.midi.note_channel ?? chan, note)
+    }
+
+    func down(_ id: Any?) throws -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        let (c, ch, note) = try noteOf(id)
+        send(c.id, .noteOn, ch, note, 127)
+        until[c.id] = now() + 3600
+        return ["sent": "note_on", "channel": ch + 1, "number": note, "value": 127]
+    }
+
+    func up(_ id: Any?) throws -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        let (c, ch, note) = try noteOf(id)
+        until[c.id] = 0
+        send(c.id, release, ch, note, 0)
+        return ["sent": "note_off", "channel": ch + 1, "number": note, "value": 0]
+    }
+
+    private func intIn(_ v: Any?, _ r: ClosedRange<Int>, _ what: String) throws -> Int {
+        guard let n = v as? NSNumber, !Emulator.isBool(n), n.doubleValue == n.doubleValue.rounded(), r.contains(n.intValue) else {
+            throw EmuError.bad(what)
+        }
+        return n.intValue
+    }
+
+    func setValue(_ id: Any?, _ value: Any?, ring: Bool) throws -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        _ = try get(id)
+        let v = try intIn(value, 0...127, "\"value\" must be an integer 0-127")
+        return try press(id, holdMs: 300, value: v, ring: ring)
+    }
+
+    func jog(_ id: Any?, _ delta: Any?, ring: Bool) throws -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        let c = try get(id)
+        if c.shape != "jog" { throw EmuError.bad("control '\(c.id)' is not a jog wheel") }
+        let d = try intIn(delta, -63...63, "\"delta\" must be a non-zero integer from -63 to 63")
+        if d == 0 { throw EmuError.bad("\"delta\" must be a non-zero integer from -63 to 63") }
+        return try press(id, holdMs: 150, value: ((d % 128) + 128) % 128, ring: ring)
+    }
+
+    static let deckButtons = ["play": "play", "cue": "cue", "sync": "sync", "shift": "shift", "hotcue": "hot cue",
+                              "loop": "loop", "fx": "fx", "neuralmix": "neural mix"]
+    static let deckSets = ["volume": "volume", "tempo": "tempo", "filter": "filter", "high": "high", "mid": "mid", "low": "low"]
+
+    func deck(_ deck: Any?, _ action: Any?, _ value: Any?, holdMs: Any?) throws -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        let d = String(describing: deck ?? "None").uppercased()
+        func did(_ part: String) throws -> String {
+            guard d == "A" || d == "B" else { throw EmuError.bad("\"deck\" must be \"A\" or \"B\"") }
+            return d + " " + part
+        }
+        let a = String(describing: action ?? "None").lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "_", with: "")
+        if let part = Emulator.deckButtons[a] { return try press(try did(part), holdMs: holdMs, value: nil, ring: false) }
+        if a == "load" { _ = try did("x"); return try press(d == "A" ? "button 1" : "button 2", holdMs: holdMs, value: nil, ring: false) }
+        if a.hasPrefix("pad"), let n = Int(a.dropFirst(3)), (1...8).contains(n) { return try press(try did(a), holdMs: holdMs, value: nil, ring: false) }
+        if let part = Emulator.deckSets[a] { return try setValue(try did(part), value, ring: false) }
+        if a == "jog" { return try jog(try did("jog"), value, ring: false) }
+        throw EmuError.bad("unknown deck action '\(action ?? "None")'; valid: " +
+            (Array(Emulator.deckButtons.keys) + ["load", "pad1..pad8", "jog"] + Array(Emulator.deckSets.keys)).sorted().joined(separator: ", "))
+    }
+
+    func releaseAll() -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        let keys = Array(held)
+        for k in keys { send("(release_all)", .noteOff, k >> 8, k & 0xFF, 0) }
+        until.removeAll()
+        return ["released": keys.count]
+    }
+
     func close() {
         lock.lock(); defer { lock.unlock() }
         for key in held { send("(close)", .noteOff, key >> 8, key & 0xFF, 0) }

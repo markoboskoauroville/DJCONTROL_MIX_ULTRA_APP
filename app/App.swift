@@ -5,7 +5,7 @@
 // answered in Swift (WebHost -> Router -> Emulator); MIDI goes out on our own virtual CoreMIDI device of this name.
 import AppKit
 
-let VERSION = 2
+let VERSION = 3
 let APP_NAME = "DJControl Mix Ultra (app)"
 
 @main

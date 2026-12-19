@@ -48,7 +48,7 @@ final class Router {
             }
         }
         guard method == "POST" else { return .json(405, ["error": "method \(method) not allowed"]) }
-        guard p == "/press" || p == "/light" else { return .json(404, ["error": "no such route \(p)"]) }
+        guard ["/press", "/light", "/down", "/up", "/set", "/jog", "/deck", "/release_all"].contains(p) else { return .json(404, ["error": "no such route \(p)"]) }
         guard (contentType ?? "").contains("application/json") else {
             return .json(415, ["error": "send Content-Type: application/json"])
         }
@@ -58,6 +58,22 @@ final class Router {
         }
         do {
             let id = data["id"]
+            let ring = Emulator.bool(data["ring"]) ?? false
+            var x: [String: Any]?
+            switch p {
+            case "/down": x = try emu.down(id)
+            case "/up": x = try emu.up(id)
+            case "/set": x = try emu.setValue(id, data["value"], ring: ring)
+            case "/jog": x = try emu.jog(id, data["delta"], ring: ring)
+            case "/deck": x = try emu.deck(data["deck"], data["action"], data["value"], holdMs: data["hold_ms"])
+            case "/release_all": x = emu.releaseAll()
+            default: break
+            }
+            if var r = x {
+                r["ok"] = true
+                if p != "/deck" && p != "/release_all" { r["id"] = id ?? NSNull() }
+                return .json(200, r)
+            }
             if p == "/press" {
                 var r = try emu.press(id, holdMs: data["hold_ms"], value: data["value"],
                                       ring: Emulator.bool(data["ring"]) ?? false)
